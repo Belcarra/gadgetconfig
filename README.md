@@ -1,10 +1,77 @@
 # Gadget Config
 ## Stuart Lynne 
-## Thu Apr 09 23:46:27 PDT 2020 
+## 2026-10-25
 
 This package contains tools for configuring Gadget USB Devices and integrating with *systemd*.
 
 It relies on the Gadget ConfigFS module libcomposite to create and manage Gadget USB Devices.
+
+- gadgetconfig: command line tool to create, enable, disable and remove Gadget USB Devices
+- gadgetapp: GUI application to create, enable, disable and remove Gadget USB Devices
+- pigadget-mcp: a separately installed MCP service to manage Gadget USB Devices from a remote host
+
+## gadgetapp
+
+Useful for loading and enabling Gadget USB Device definitions from JSON files,
+enabling/disabling the profile, simulating unplug/replug and monitoring current status.
+Run `gadgetapp` from a terminal in the Pi's desktop session; it requests sudo
+privileges because it changes the kernel's USB gadget configuration.
+
+![gadgetapp](./images/gadgetapp_eem.png)
+
+Choose **Add definition**, select a JSON file, then select the loaded gadget
+and click **Enable**. The UDC button reports the USB connection state and
+can disconnect/reconnect it without removing the definition. Disable a gadget
+before removing it or enabling a different one.
+
+The tabs show gadget definitions, controller state, systemd service status,
+and discovered `usbN` network interfaces. Status refreshes automatically;
+`configured` means the USB host has configured the device, not that networking
+or the host driver has passed a test. The GUI loads existing definitions; it
+is not a graphical descriptor editor or an IP-address configuration tool.
+
+See the [gadgetapp guide](docs/README-GADGETAPP.md) for dependencies,
+button meanings, serial-number handling, and troubleshooting.
+
+## gadgetconfig
+
+Can be used to create, enable, disable and remove Gadget USB Devices from the command line.
+
+For example, from a source checkout with a gadget-capable Pi:
+
+```bash
+sudo gadgetconfig --add definitions/eem-15ec-f021.json
+sudo gadgetconfig --query-gadgets
+sudo gadgetconfig --enable EEM
+sudo gadgetconfig --query-udc
+sudo gadgetconfig --soft-disconnect
+sudo gadgetconfig --soft-connect
+sudo gadgetconfig --disable
+sudo gadgetconfig --remove EEM
+```
+
+`EEM` is the top-level gadget name in that example file, not its filename.
+Use `gadgetconfig --help` for descriptor overrides and additional queries.
+
+## pigadget_mcp
+
+For headless operation, scripts and AI agents can use **pigadget-mcp**, supplied
+by the separate [Belcarra/pigadget_mcp](https://github.com/Belcarra/pigadget_mcp)
+project. Clone it with `git clone git@github.com:Belcarra/pigadget_mcp.git`.
+Install `gadgetconfig` on the Pi first;
+installing this package alone does not install an MCP server or a `gadget_mcp`
+command. No desktop is needed on the Pi.
+
+The service offers inventory/status, loading existing profiles, and routine
+EEM/ECM/RNDIS/NCM configuration by protocol, VID/PID and optional IPv4 settings.
+It returns the Pi's USB serial and actual interface so the caller can correlate
+the gadget with the device enumerated on its USB host. Optional idle-survey mode
+restores a recognizable probe after a test finishes.
+
+See the [MCP guide](docs/README-GADGETMCP.md) for service setup, example requests,
+DHCP/static addressing, cleanup, and broker registration. Use one controller
+at a time: do not change a gadget through the GUI or CLI while an MCP-managed
+test or automatic probe restore is active.
 
 
 ## Installation
@@ -113,13 +180,13 @@ The *gadgetconfig* program uses USB Device definitions stored in *JSON* files.
 When using the Gadget Libcomposite module:
 
 - Create: *gadgetconfig --add gadget-definition.json*
-- Enable: *gadgetconfig --enable configuration_name*
+- Enable: *gadgetconfig --enable gadget_name*
 - Disable: *gadgetconfig --disable*
-- Destroy: *gadgetconfig --remove*
+- Destroy: *gadgetconfig --remove gadget_name*
 
 Gadget UDC:
-- Disconnect: *gadgetconfig --soft_connect disconnect*
-- Connect: *gadgetconfig --soft_connect connect*
+- Disconnect: *gadgetconfig --soft-disconnect*
+- Connect: *gadgetconfig --soft-connect*
 
 ```
             +-------------------+
