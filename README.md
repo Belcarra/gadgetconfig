@@ -74,6 +74,28 @@ at a time: do not change a gadget through the GUI or CLI while an MCP-managed
 test or automatic probe restore is active.
 
 
+## Documentation
+
+- [gadgetapp user guide](docs/README-GADGETAPP.md): desktop setup, controls,
+  status tabs, and troubleshooting.
+- [USB gadgets through MCP](docs/README-GADGETMCP.md): remote service setup,
+  protocol configuration, addressing, and cleanup.
+- [Raspberry Pi setup](docs/README-Raspbian.md): controller overlays,
+  `libcomposite`, and board-specific notes.
+- [Gadget configuration reference](docs/README-Gadget.md): terminology,
+  ConfigFS layout, and annotated JSON definitions.
+- [Composite gadgets](docs/README-COMPOSITE.md): combining USB functions in
+  one device definition.
+- [ACM serial gadgets and systemd](docs/README-ACM.md): serial-console setup
+  and service lifecycle.
+- [Windows bridge setup](docs/README-Windows-Bridge.md): Windows 10 USB network
+  bridge troubleshooting.
+- [Gadget testing notes](docs/gadget-testing.txt).
+- [Linux ConfigFS gadget reference](docs/gadget_configfs.txt).
+
+Some reference documents describe older Raspberry Pi OS or Windows releases;
+check paths and platform-specific settings against your installed system.
+
 ## Installation
 
 
